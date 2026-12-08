@@ -36,7 +36,7 @@
                     <li><strong>Shared Secret Derivation</strong>: Using ECDH, both parties independently compute the same shared secret without ever transmitting it</li>
                     <li><strong>Password Generation</strong>: The shared secret is deterministically converted to a password using the agreed constraints</li>
                     <li><strong>Verification Token</strong>: A 24-bit token (XOR of public keys) provides out-of-band verification to prevent MITM attacks</li>
-                    <li><strong>Web Crypto API</strong>: All cryptography uses browser-native, audited implementations (P-256, P-384, or P-521 curves)</li>
+                    <li><strong>Web Crypto API</strong>: All cryptography uses browser-native implementations (P-384 by default; P-256 and P-521 are also available)</li>
                 </ul>
 
                 <h3>🏠 Privacy & Security</h3>
@@ -242,11 +242,16 @@
                     <div class="section-content">
                         <div class="form-group">
                             <label>Elliptic Curve</label>
-                            <select id="ecCurve">
-                                <option value="P-256" selected>P-256 (Default)</option>
-                                <option value="P-384">P-384</option>
-                                <option value="P-521">P-521</option>
-                            </select>
+                            <div id="curveSelectorGroup" class="form-group">
+                                <select id="ecCurve" aria-describedby="curveWarning">
+                                    <option value="P-256">P-256 (Deprecated)</option>
+                                    <option value="P-384" selected>P-384 (Default)</option>
+                                    <option value="P-521">P-521</option>
+                                </select>
+                                <p id="curveWarning" class="curve-warning hidden" role="status" aria-live="polite">
+                                    ⚠️ P-256 is deprecated and potentially weak. Use P-384 or P-521 instead.
+                                </p>
+                            </div>
                         </div>
 
                         <div class="button-group">

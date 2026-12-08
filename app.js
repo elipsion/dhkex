@@ -636,8 +636,15 @@ document.getElementById('generateKeypair').addEventListener('click', async funct
     }
 });
 
+function updateCurveWarning() {
+    const isDeprecated = document.getElementById('ecCurve').value === 'P-256';
+    document.getElementById('curveSelectorGroup').classList.toggle('weak-curve', isDeprecated);
+    document.getElementById('curveWarning').classList.toggle('hidden', !isDeprecated);
+}
+
 // Auto-select or generate keypair when curve changes
 document.getElementById('ecCurve').addEventListener('change', async function() {
+    updateCurveWarning();
     const curve = this.value;
     await ensureKeypairForCurve(curve);
 });
@@ -732,6 +739,7 @@ document.getElementById('copyVerification').addEventListener('click', function()
 window.addEventListener('DOMContentLoaded', async function() {
     // Initialize form with default constraints
     initializeConstraintsForm();
+    updateCurveWarning();
     
     // Load persistent keypairs from localStorage (unencrypted only)
     await loadPersistentKeypairs();

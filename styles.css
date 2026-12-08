@@ -62,6 +62,17 @@ h1 {
     gap: 8px;
 }
 
+.curve-warning {
+    color: #b71c1c;
+    font-size: 0.85em;
+    font-weight: 600;
+}
+
+#curveSelectorGroup.weak-curve select,
+#curveSelectorGroup.weak-curve select:focus {
+    border-color: #c62828;
+}
+
 label {
     font-weight: 600;
     color: #555;

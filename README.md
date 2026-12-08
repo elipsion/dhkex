@@ -90,8 +90,8 @@ This tool is useful for debugging token issues or understanding the token format
 
 ### Supported Curves
 
-- **P-256** (Default) - NIST P-256 / secp256r1
-- **P-384** - NIST P-384 / secp384r1  
+- **P-384** (Default) - NIST P-384 / secp384r1
+- **P-256** (Deprecated; potentially weak, retained for compatibility) - NIST P-256 / secp256r1
 - **P-521** - NIST P-521 / secp521r1
 
 ### Character Sets
