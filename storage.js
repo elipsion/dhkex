@@ -75,22 +75,57 @@ async function decryptData(encryptedData, password) {
 }
 
 // ========================================
+// Helper Functions
+// ========================================
+async function exportKeypairToJSON(kp) {
+    const publicKeyJWK = await crypto.subtle.exportKey('jwk', kp.publicKey);
+    const privateKeyJWK = await crypto.subtle.exportKey('jwk', kp.privateKey);
+    
+    return {
+        id: kp.id,
+        curve: kp.curve,
+        publicKeyRaw: arrayBufferToBase64(kp.publicKeyRaw),
+        publicKeyJWK: publicKeyJWK,
+        privateKeyJWK: privateKeyJWK,
+        timestamp: kp.timestamp
+    };
+}
+
+async function importKeypairFromJWK(keyData) {
+    const publicKey = await crypto.subtle.importKey(
+        'jwk',
+        keyData.publicKeyJWK,
+        { name: 'ECDH', namedCurve: keyData.curve },
+        true,
+        []
+    );
+    
+    const privateKey = await crypto.subtle.importKey(
+        'jwk',
+        keyData.privateKeyJWK,
+        { name: 'ECDH', namedCurve: keyData.curve },
+        true,
+        ['deriveBits']
+    );
+    
+    return {
+        id: keyData.id,
+        curve: keyData.curve,
+        publicKey: publicKey,
+        privateKey: privateKey,
+        publicKeyRaw: base64ToArrayBuffer(keyData.publicKeyRaw),
+        timestamp: keyData.timestamp
+    };
+}
+
+// ========================================
 // Session Storage (sessionStorage)
 // ========================================
 async function saveKeypairsToSession() {
     // Export keys as JWK for storage
     const sessionData = [];
     for (const kp of state.keypairs) {
-        const publicKeyJWK = await crypto.subtle.exportKey('jwk', kp.publicKey);
-        const privateKeyJWK = await crypto.subtle.exportKey('jwk', kp.privateKey);
-        sessionData.push({
-            id: kp.id,
-            curve: kp.curve,
-            publicKeyRaw: arrayBufferToBase64(kp.publicKeyRaw),
-            publicKeyJWK: publicKeyJWK,
-            privateKeyJWK: privateKeyJWK,
-            timestamp: kp.timestamp
-        });
+        sessionData.push(await exportKeypairToJSON(kp));
     }
     sessionStorage.setItem('dhkex_keypairs', JSON.stringify(sessionData));
     sessionStorage.setItem('dhkex_active', state.activeKeypairId);
@@ -106,31 +141,7 @@ async function restoreKeypairsFromSession() {
             
             for (const data of sessionData) {
                 // Import keys from JWK
-                const publicKey = await crypto.subtle.importKey(
-                    'jwk',
-                    data.publicKeyJWK,
-                    { name: 'ECDH', namedCurve: data.curve },
-                    true,
-                    []
-                );
-                
-                const privateKey = await crypto.subtle.importKey(
-                    'jwk',
-                    data.privateKeyJWK,
-                    { name: 'ECDH', namedCurve: data.curve },
-                    true,
-                    ['deriveBits']
-                );
-                
-                const keypairData = {
-                    id: data.id,
-                    curve: data.curve,
-                    publicKey: publicKey,
-                    privateKey: privateKey,
-                    publicKeyRaw: base64ToArrayBuffer(data.publicKeyRaw),
-                    timestamp: data.timestamp
-                };
-                
+                const keypairData = await importKeypairFromJWK(data);
                 state.keypairs.push(keypairData);
             }
             
@@ -171,32 +182,8 @@ async function loadPersistentKeypairs() {
             }
             
             // Import the keys
-            const publicKey = await crypto.subtle.importKey(
-                'jwk',
-                keyData.publicKeyJWK,
-                { name: 'ECDH', namedCurve: keyData.curve },
-                true,
-                []
-            );
-            
-            const privateKey = await crypto.subtle.importKey(
-                'jwk',
-                keyData.privateKeyJWK,
-                { name: 'ECDH', namedCurve: keyData.curve },
-                true,
-                ['deriveBits']
-            );
-            
-            const publicKeyRaw = base64ToArrayBuffer(keyData.publicKeyRaw);
-            
-            state.keypairs.push({
-                id: keyData.id,
-                curve: keyData.curve,
-                publicKey: publicKey,
-                privateKey: privateKey,
-                publicKeyRaw: publicKeyRaw,
-                timestamp: keyData.timestamp
-            });
+            const keypairData = await importKeypairFromJWK(keyData);
+            state.keypairs.push(keypairData);
         }
         
         if (state.keypairs.length > 0 && !state.activeKeypairId) {

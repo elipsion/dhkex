@@ -198,17 +198,7 @@ window.saveKeypairToPersistent = async function(keypairId) {
     const password = document.getElementById(`pwd-${keypairId}`).value;
     
     try {
-        const publicKeyJWK = await crypto.subtle.exportKey('jwk', kp.publicKey);
-        const privateKeyJWK = await crypto.subtle.exportKey('jwk', kp.privateKey);
-        
-        const keyData = {
-            id: kp.id,
-            curve: kp.curve,
-            publicKeyRaw: arrayBufferToBase64(kp.publicKeyRaw),
-            publicKeyJWK: publicKeyJWK,
-            privateKeyJWK: privateKeyJWK,
-            timestamp: kp.timestamp
-        };
+        const keyData = await exportKeypairToJSON(kp);
         
         let storageData;
         if (password) {

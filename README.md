@@ -14,6 +14,7 @@ A client-side web application for generating matching passwords between two part
 - **📦 Compact Tokens**: Binary TLV encoding for efficient token exchange
 - **🔄 Smart Key Management**: Automatic keypair selection and generation
 - **🌐 URL Token Support**: Share tokens via URL parameters for convenience
+- **🏷️ Version Compatibility**: Automatic version checking prevents algorithm mismatches
 - **🛟 Built-in Help**: Comprehensive documentation and workflow guidance
 
 ## 🚀 How It Works
@@ -76,6 +77,17 @@ https://elipsion.github.io/dhkex/?token=BASE64_TOKEN
 
 Supports both `?token=` and `?t=` parameters.
 
+### Token Builder Tool
+
+The project includes a separate **Token Builder** utility (`token.html`) for advanced users:
+- Decode and inspect the binary TLV structure of tokens
+- Edit individual token fields directly
+- Add/remove custom fields for testing or debugging
+- Reorder fields via drag-and-drop
+- View token statistics (field count, binary size, base64 length)
+
+This tool is useful for debugging token issues or understanding the token format.
+
 ### Supported Curves
 
 - **P-256** (Default) - NIST P-256 / secp256r1
@@ -97,12 +109,22 @@ Supports both `?token=` and `?t=` parameters.
 
 ### File Structure
 
-The codebase is organized into separate files for easier auditing:
+The codebase is organized into separate modules for easier auditing:
 
-- **`index.html`** - HTML structure only (no inline scripts or styles)
-- **`styles.css`** - All CSS styling
-- **`crypto.js`** - Cryptographic operations (ECDH key exchange, HKDF derivation, AES-GCM encryption, TLV token encoding, key management).
-- **`app.js`** - Application logic and UI (state management, DOM manipulation, event handlers)
+**Main Application:**
+- **`index.html`** - Main application HTML structure (no inline scripts or styles)
+- **`styles.css`** - Main application CSS styling
+- **`app.js`** - Application logic and UI (state management, DOM manipulation, event handlers, integration)
+
+**Core Modules:**
+- **`crypto.js`** - Core cryptographic operations (ECDH keypair generation, HKDF, encoding utilities, ID generation)
+- **`password.js`** - Password generation module (shared secret derivation, character set building, password generation, verification tokens, bit security calculations)
+- **`storage.js`** - Browser storage module (localStorage/sessionStorage with optional AES-GCM encryption, keypair persistence)
+- **`token.js`** - Token encoding/decoding module (TLV binary format, varint encoding)
+
+**Token Builder Utility:**
+- **`token.html`** - Token builder/debugger tool HTML
+- **`token.css`** - Token builder CSS styling
 
 ### Token Format
 
@@ -116,6 +138,11 @@ Tokens use TLV (Type-Length-Value) binary encoding with base64 wrapping:
 - **0x06**: Charset Flags (bit-packed)
 - **0x07**: Excluded chars (string)
 - **0x08**: Partner Keypair ID reference (string)
+- **0x09**: Crypto Version (varint) - ensures algorithm compatibility
+- **0x0A**: Password Version (varint) - ensures algorithm compatibility
+- **0x0B**: App Version (varint) - for feature compatibility checking
+
+Tokens include version information to ensure both parties are using compatible algorithms. Critical version mismatches (crypto/password) will prevent password generation to avoid silent failures.
 
 ### Password Derivation
 
@@ -137,7 +164,7 @@ MIT License - See [LICENSE](LICENSE) file for details
 
 ## 🤝 Contributing
 
-This is a single-file application designed for simplicity and auditability. Contributions welcome via pull requests.
+This application is designed for simplicity and auditability with a modular code structure. Contributions welcome via pull requests.
 
 ## ⚠️ Important Notes
 

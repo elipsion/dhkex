@@ -145,22 +145,3 @@ async function deriveSharedSecret(privateKey, publicKey, curveName, infoBytes, s
     );
     return new Uint8Array(result);
 }
-
-async function saveKeypairsToSession() {
-    // Export keys as JWK for storage
-    const sessionData = [];
-    for (const kp of state.keypairs) {
-        const publicKeyJWK = await crypto.subtle.exportKey('jwk', kp.publicKey);
-        const privateKeyJWK = await crypto.subtle.exportKey('jwk', kp.privateKey);
-        sessionData.push({
-            id: kp.id,
-            curve: kp.curve,
-            publicKeyRaw: arrayBufferToBase64(kp.publicKeyRaw),
-            publicKeyJWK: publicKeyJWK,
-            privateKeyJWK: privateKeyJWK,
-            timestamp: kp.timestamp
-        });
-    }
-    sessionStorage.setItem('dhkex_keypairs', JSON.stringify(sessionData));
-    sessionStorage.setItem('dhkex_active', state.activeKeypairId);
-}
